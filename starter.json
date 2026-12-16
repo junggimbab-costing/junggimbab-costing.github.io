@@ -1,0 +1,449 @@
+{
+ "app": "gimbap-wonga",
+ "version": 2,
+ "ings": {
+  "anchovy": {
+   "color": "#9c8f5a",
+   "name": "멸치",
+   "order": 10,
+   "ppg": 15,
+   "unit": "g"
+  },
+  "bulgogi": {
+   "color": "#6b3a24",
+   "name": "불고기",
+   "order": 12,
+   "ppg": 15,
+   "unit": "g"
+  },
+  "burdock": {
+   "color": "#7a4a2c",
+   "name": "우엉",
+   "order": 4,
+   "ppg": 7.5,
+   "unit": "g"
+  },
+  "cabbage": {
+   "color": "#c8dca0",
+   "name": "양배추",
+   "order": 18,
+   "ppg": 0,
+   "unit": "g"
+  },
+  "carrot": {
+   "color": "#e8632b",
+   "name": "당근",
+   "order": 2,
+   "ppg": 1,
+   "unit": "g"
+  },
+  "celery": {
+   "color": "#8cbf5a",
+   "name": "셀러리",
+   "order": 16,
+   "ppg": 0,
+   "unit": "g"
+  },
+  "cheese": {
+   "color": "#f0c020",
+   "name": "치즈",
+   "order": 15,
+   "ppg": 0,
+   "unit": "g"
+  },
+  "crab": {
+   "color": "#e07a8a",
+   "name": "크래미",
+   "order": 9,
+   "ppg": 7,
+   "unit": "g"
+  },
+  "cucumber": {
+   "color": "#4f8a3c",
+   "name": "오이",
+   "order": 3,
+   "ppg": 5,
+   "unit": "g"
+  },
+  "egg": {
+   "color": "#f5b82e",
+   "name": "계란",
+   "order": 1,
+   "ppg": 4,
+   "unit": "g"
+  },
+  "hamcheese": {
+   "color": "#f0a020",
+   "name": "햄치즈",
+   "order": 13,
+   "ppg": 160,
+   "unit": "개"
+  },
+  "kimchi": {
+   "color": "#c0392b",
+   "name": "묵은지",
+   "order": 8,
+   "ppg": 8,
+   "unit": "g"
+  },
+  "nori": {
+   "color": "#1f2a22",
+   "name": "김",
+   "order": 6,
+   "ppg": 150,
+   "unit": "장"
+  },
+  "paprika": {
+   "color": "#e0402a",
+   "name": "파프리카",
+   "order": 17,
+   "ppg": 0,
+   "unit": "g"
+  },
+  "perilla": {
+   "color": "#3f7f3a",
+   "name": "깻잎",
+   "order": 19,
+   "ppg": 0,
+   "unit": "g"
+  },
+  "rice": {
+   "color": "#e9e2c8",
+   "name": "밥",
+   "order": 5,
+   "ppg": 2.5,
+   "unit": "g"
+  },
+  "tuna": {
+   "color": "#8fa3a8",
+   "name": "참치",
+   "order": 7,
+   "ppg": 12,
+   "unit": "g"
+  },
+  "wasamayo": {
+   "color": "#a7c957",
+   "name": "와사마요",
+   "order": 14,
+   "ppg": 30,
+   "unit": "g"
+  },
+  "yubu": {
+   "color": "#d9a55b",
+   "name": "유부",
+   "order": 11,
+   "ppg": 14,
+   "unit": "g"
+  }
+ },
+ "sets": {
+  "base": {
+   "items": [
+    {
+     "amt": 120,
+     "ing": "rice"
+    },
+    {
+     "amt": 1,
+     "ing": "nori"
+    }
+   ],
+   "name": "밥·김",
+   "order": 1
+  },
+  "diet": {
+   "items": [
+    {
+     "amt": 1,
+     "ing": "nori"
+    },
+    {
+     "amt": 0,
+     "ing": "egg"
+    },
+    {
+     "amt": 0,
+     "ing": "cheese"
+    },
+    {
+     "amt": 0,
+     "ing": "celery"
+    },
+    {
+     "amt": 0,
+     "ing": "paprika"
+    },
+    {
+     "amt": 0,
+     "ing": "cabbage"
+    },
+    {
+     "amt": 0,
+     "ing": "perilla"
+    }
+   ],
+   "name": "다이어트 야채",
+   "order": 4
+  },
+  "veg_few": {
+   "items": [
+    {
+     "amt": 25,
+     "ing": "egg"
+    },
+    {
+     "amt": 20,
+     "ing": "carrot"
+    },
+    {
+     "amt": 25,
+     "ing": "cucumber"
+    },
+    {
+     "amt": 20,
+     "ing": "burdock"
+    }
+   ],
+   "name": "야채 조금",
+   "order": 3
+  },
+  "veg_many": {
+   "items": [
+    {
+     "amt": 70,
+     "ing": "egg"
+    },
+    {
+     "amt": 50,
+     "ing": "carrot"
+    },
+    {
+     "amt": 35,
+     "ing": "cucumber"
+    },
+    {
+     "amt": 60,
+     "ing": "burdock"
+    }
+   ],
+   "name": "야채 많이",
+   "order": 2
+  }
+ },
+ "menus": {
+  "bulgogi": {
+   "items": [
+    {
+     "amt": 80,
+     "ing": "bulgogi"
+    }
+   ],
+   "name": "불고기 김밥",
+   "order": 9,
+   "price": 6000,
+   "sets": [
+    "base",
+    "veg_few"
+   ]
+  },
+  "chamsabi": {
+   "items": [
+    {
+     "amt": 70,
+     "ing": "tuna"
+    },
+    {
+     "amt": 50,
+     "ing": "crab"
+    },
+    {
+     "amt": 6,
+     "ing": "wasamayo"
+    }
+   ],
+   "name": "참사비크래미 김밥",
+   "order": 4,
+   "price": 6000,
+   "sets": [
+    "base",
+    "veg_few"
+   ]
+  },
+  "crabwasabi": {
+   "items": [
+    {
+     "amt": 80,
+     "ing": "crab"
+    },
+    {
+     "amt": 6,
+     "ing": "wasamayo"
+    }
+   ],
+   "name": "크래미와사비 김밥",
+   "order": 5,
+   "price": 5500,
+   "sets": [
+    "base",
+    "veg_few"
+   ]
+  },
+  "dietcrab": {
+   "items": [
+    {
+     "amt": 0,
+     "ing": "crab"
+    }
+   ],
+   "name": "다이어트크래미 김밥",
+   "order": 12,
+   "price": 6000,
+   "sets": [
+    "diet"
+   ]
+  },
+  "diettuna": {
+   "items": [
+    {
+     "amt": 0,
+     "ing": "tuna"
+    }
+   ],
+   "name": "다이어트참치 김밥",
+   "order": 11,
+   "price": 6000,
+   "sets": [
+    "diet"
+   ]
+  },
+  "hamcheese": {
+   "items": [
+    {
+     "amt": 2,
+     "ing": "hamcheese"
+    }
+   ],
+   "name": "햄치즈 김밥",
+   "order": 8,
+   "price": 5000,
+   "sets": [
+    "base",
+    "veg_many"
+   ]
+  },
+  "jeong": {
+   "items": [],
+   "name": "정김밥",
+   "order": 1,
+   "price": 4000,
+   "sets": [
+    "base",
+    "veg_many"
+   ]
+  },
+  "mukcham": {
+   "items": [
+    {
+     "amt": 70,
+     "ing": "kimchi"
+    },
+    {
+     "amt": 70,
+     "ing": "tuna"
+    }
+   ],
+   "name": "묵참김밥",
+   "order": 3,
+   "price": 6000,
+   "sets": [
+    "base",
+    "veg_few"
+   ]
+  },
+  "mukeunji": {
+   "items": [
+    {
+     "amt": 100,
+     "ing": "kimchi"
+    }
+   ],
+   "name": "묵은지 김밥",
+   "order": 10,
+   "price": 5000,
+   "sets": [
+    "base",
+    "veg_few"
+   ]
+  },
+  "myeolchu": {
+   "excl": [
+    "burdock"
+   ],
+   "items": [
+    {
+     "amt": 60,
+     "ing": "anchovy"
+    }
+   ],
+   "name": "멸추 김밥",
+   "order": 2,
+   "price": 5500,
+   "sets": [
+    "base",
+    "veg_many"
+   ]
+  },
+  "tunamayo": {
+   "items": [
+    {
+     "amt": 100,
+     "ing": "tuna"
+    }
+   ],
+   "name": "참치마요 김밥",
+   "order": 6,
+   "price": 5500,
+   "sets": [
+    "base",
+    "veg_few"
+   ]
+  },
+  "tunawasabi": {
+   "items": [
+    {
+     "amt": 100,
+     "ing": "tuna"
+    },
+    {
+     "amt": 6,
+     "ing": "wasamayo"
+    }
+   ],
+   "name": "참치와사비 김밥",
+   "order": 13,
+   "price": 6000,
+   "sets": [
+    "base",
+    "veg_few"
+   ]
+  },
+  "yubu": {
+   "items": [
+    {
+     "amt": 70,
+     "ing": "yubu"
+    }
+   ],
+   "name": "유부 김밥",
+   "order": 7,
+   "price": 5000,
+   "sets": [
+    "base",
+    "veg_few"
+   ]
+  }
+ },
+ "settings": {
+  "mult": 2.85
+ }
+}
