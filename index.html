@@ -431,6 +431,7 @@ function goLocal(note){
   mode='local';
   try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)for(const k of K)if(d[k])S[k]=d[k]}catch(e){}
   setStatus(note);renderAll();acct(null);
+  if(!Object.keys(S.ings).length&&!Object.keys(S.menus).length)gate(`<h2>환영해요</h2><p>아직 저장된 데이터가 없어요. 시트에 있던 재료·묶음·김밥 13종으로 시작할 수 있어요.</p><p><button class="pri" id="gStarter">시트 데이터로 시작하기</button> <button id="gEmpty">빈 상태로 시작</button></p><p style="font-size:14px">Firebase를 연결하기 전까지는 이 브라우저에만 저장돼요.</p>`);
 }
 function apply(kind,snap){
   const next={};for(const d of snap.docs)next[d.id]=JSON.parse(JSON.stringify(d.data()));
