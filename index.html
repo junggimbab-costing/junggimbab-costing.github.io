@@ -561,7 +561,7 @@ async function starter(){
 }
 $('bLogout').addEventListener('click',()=>{if(confirm('로그아웃할까요?'))auth.signOut()});
 document.addEventListener('click',e=>{
-  if(e.target.id==='gLogin'){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});auth.signInWithPopup(p).catch(err=>{if(/popup/.test(err.code||''))auth.signInWithRedirect(p);else setStatus(err.code==='auth/unauthorized-domain'?'Firebase Authentication > 설정 > 승인된 도메인에 jointcompany.github.io를 추가해 주세요.':'로그인하지 못했어요: '+(err.code||''))})}
+  if(e.target.id==='gLogin'){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});auth.signInWithPopup(p).catch(err=>{const c=err.code||'';setStatus(c==='auth/popup-blocked'?'로그인 창이 차단됐어요. 주소창 오른쪽의 팝업 차단 아이콘을 눌러 이 사이트의 팝업을 허용한 뒤 다시 눌러 주세요.':c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'로그인 창이 닫혔어요. 다시 눌러 주세요.':c==='auth/unauthorized-domain'?'Firebase Authentication > 설정 > 승인된 도메인에 jointcompany.github.io를 추가해 주세요.':c==='auth/network-request-failed'?'인터넷 연결을 확인해 주세요.':'로그인하지 못했어요 ('+c+'). 카카오톡 등 앱 안에서 열었다면 크롬이나 사파리로 열어 주세요.')})}
   else if(e.target.id==='gStarter')starter();
   else if(e.target.id==='gEmpty')gate('');
   else if(e.target.id==='gCopy'){navigator.clipboard.writeText($('gRules').textContent).then(()=>{e.target.textContent='복사했어요'},()=>{})}
