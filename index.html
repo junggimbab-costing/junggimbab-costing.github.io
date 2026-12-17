@@ -44,6 +44,14 @@ main{padding-top:20px;padding-bottom:48px}
 h2{font-size:20px;margin:0}
 h3{font-size:17px;margin:0}
 .list{display:grid;gap:8px}
+.mrow{display:flex;gap:4px;align-items:stretch}.mrow .mi{flex:1}
+.grip{flex:none;min-height:44px;min-width:34px;padding:0 4px;border:0;background:none;color:var(--mute);cursor:grab;touch-action:none;font-size:20px;line-height:1;user-select:none;-webkit-user-select:none}
+.grip:hover{color:var(--ink)}
+.dragging{opacity:.65;outline:2px dashed var(--egg);outline-offset:2px}
+.shead{display:flex;gap:6px;align-items:end}.shead label{flex:1}
+input.cpick{flex:none;width:34px;height:34px;min-height:0;padding:0;border:2px solid var(--line);border-radius:50%;cursor:pointer;background:none;overflow:hidden}
+input.cpick::-webkit-color-swatch-wrapper{padding:0}input.cpick::-webkit-color-swatch{border:0;border-radius:50%}input.cpick::-moz-color-swatch{border:0;border-radius:50%}
+.ing td.gcell{width:40px;padding-inline:2px}
 .mi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;font-weight:400;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .mi[aria-current=true]{border-color:var(--egg);box-shadow:0 0 0 2px var(--egg) inset}
 .mi b{font-size:17px}
@@ -173,7 +181,7 @@ tr.isbuy td{background:light-dark(#fffbea,#1f2418)}
     <div class="grid">
       <div>
         <div class="tools"><h2>김밥</h2><button class="pri" id="addMenu">+ 김밥 추가</button></div>
-        <div class="list" id="menuList"></div>
+        <div class="list" id="menuList" data-sortbox></div>
       </div>
       <div class="panel" id="editor"></div>
     </div>
@@ -182,7 +190,7 @@ tr.isbuy td{background:light-dark(#fffbea,#1f2418)}
   <section id="v-sets" hidden>
     <div class="tools"><h2>재료 묶음</h2><button class="pri" id="addSet">+ 묶음 추가</button></div>
     <p class="note" style="margin-top:0">여러 김밥에 똑같이 들어가는 재료를 묶어 두세요. 묶음을 고치면 그 묶음을 쓰는 김밥이 모두 바뀌어요.</p>
-    <div class="sets" id="setWrap"></div>
+    <div class="sets" id="setWrap" data-sortbox></div>
   </section>
 
   <section id="v-ings" hidden>
@@ -190,7 +198,7 @@ tr.isbuy td{background:light-dark(#fffbea,#1f2418)}
       <input id="q" type="search" placeholder="재료 검색" aria-label="재료 검색">
       <button class="pri" id="addIng">+ 재료 추가</button>
     </div>
-    <div id="ingWrap" class="scroll"></div>
+    <div id="ingWrap" class="scroll" data-sortbox></div>
     <p class="note">“산 가격으로 계산”을 고르고 단위, 산 가격, 조리·손질 후 무게를 넣으면 1g당 원가를 자동으로 구해요. 다음부터는 산 가격만 고치면 돼요. 예: 계란 1판을 부쳐서 1,200g이 되면, 1g당 원가 = 1판 가격 ÷ 1,200.</p>
   </section>
 </main>
@@ -293,11 +301,11 @@ function renderList(){
   if(!L.length){$('menuList').innerHTML=mode==='wait'?'':'<div class="empty">아직 김밥이 없어요.<br>“김밥 추가”로 첫 메뉴를 등록하세요.</div>';return}
   $('menuList').innerHTML=L.map(([id,x])=>{
     const c=menuCost(x),p=num(x.price),r=p?c/p*100:0,hi=r>lim+0.05;
-    return `<button class="mi" data-m="${esc(id)}" aria-current="${id===sel}">
+    return `<div class="mrow" data-sort="${esc(id)}">${grip(x.name||'김밥')}<button class="mi" data-m="${esc(id)}" aria-current="${id===sel}">
       <b>${esc(x.name||'이름 없는 김밥')}</b><span class="r ${c?hi?'hi-t':'ok-t':''}">${p&&c?r.toFixed(1)+'%':'–'}</span>
       <small>원가 ${c?won(c):'구성 입력 필요'} · 계산가 ${c?won(c*m):'–'}</small><small>판매가 ${won(p)}</small>
       <span class="bar"><i class="${hi?'hi':''}" style="width:${Math.min(r,100)}%"></i><u style="left:${Math.min(lim,100)}%"></u></span>
-    </button>`}).join('');
+    </button></div>`}).join('');
 }
 function kimbap(m){
   const agg={};for(const it of expand(m)){const v=lineCost(it);if(v>0)agg[it.ing]=(agg[it.ing]||0)+v}
@@ -373,8 +381,8 @@ const setUse=id=>Object.values(S.menus).filter(m=>(m.sets||[]).includes(id)).len
 function renderSets(){
   const L=byOrder(S.sets);
   if(!L.length){$('setWrap').innerHTML=mode==='wait'?'':'<div class="empty">아직 묶음이 없어요.</div>';return}
-  $('setWrap').innerHTML=L.map(([id,s])=>`<div class="panel">
-    <label class="f">묶음 이름<input data-s="s:${esc(id)}" data-f="sname" value="${esc(s.name)}"></label>
+  $('setWrap').innerHTML=L.map(([id,s])=>`<div class="panel" data-sort="${esc(id)}">
+    <div class="shead"><label class="f">묶음 이름<input data-s="s:${esc(id)}" data-f="sname" value="${esc(s.name)}"></label>${grip(s.name||'묶음')}</div>
     ${(s.items||[]).length?rowsHTML(s.items,'s:'+id):''}
     <div class="stot"><small>김밥 ${setUse(id)}종에 들어가요</small><span data-stot="${esc(id)}">${won(setCost(s))}</span></div>
     <div class="acts" style="margin:0"><button data-s="s:${esc(id)}" data-add="1">+ 재료 넣기</button><button class="ghost" data-delset="${esc(id)}">묶음 삭제</button></div>
@@ -406,9 +414,10 @@ function infoCell(id,i){const u=unitOf(i),b=i.buy||{};
 function renderIngs(){
   const L=ingsSorted().filter(([,i])=>!q||String(i.name).includes(q));
   if(!Object.keys(S.ings).length){$('ingWrap').innerHTML=mode==='wait'?'':'<div class="empty">재료를 추가하세요.</div>';return}
-  $('ingWrap').innerHTML=`<table class="ing stack"><thead><tr><th>재료</th><th>계산 단위</th><th>가격 정하는 방법</th><th>가격 정보</th><th>단위당 원가</th><th>쓰는 곳</th><th><span hidden>삭제</span></th></tr></thead><tbody>
-    ${L.map(([id,i])=>`<tr data-g="${esc(id)}"${isBuy(i)?' class="isbuy"':''}>
-      <td><div class="amt"><i class="dot" style="background:${color(id)}"></i><input data-f="name" value="${esc(i.name)}" aria-label="재료 이름"></div></td>
+  $('ingWrap').innerHTML=`<table class="ing stack"><thead><tr><th><span hidden>순서</span></th><th>재료</th><th>계산 단위</th><th>가격 정하는 방법</th><th>가격 정보</th><th>단위당 원가</th><th>쓰는 곳</th><th><span hidden>삭제</span></th></tr></thead><tbody>
+    ${L.map(([id,i])=>`<tr data-g="${esc(id)}" data-sort="${esc(id)}"${isBuy(i)?' class="isbuy"':''}>
+      <td class="gcell">${q?'':grip(i.name||'재료')}</td>
+      <td><div class="amt"><input type="color" class="cpick" data-f="color" value="${esc(color(id))}" aria-label="${esc(i.name)} 색깔 고르기" title="색깔 고르기"><input data-f="name" value="${esc(i.name)}" aria-label="재료 이름"></div></td>
       <td><select data-f="unit" aria-label="단위">${UNITS.map(u=>`<option${u===unitOf(i)?' selected':''}>${u}</option>`).join('')}</select></td>
       <td><select data-f="mode" aria-label="가격 정하는 방법"><option value="direct"${isBuy(i)?'':' selected'}>직접 입력</option><option value="buy"${isBuy(i)?' selected':''}>산 가격으로 계산</option></select></td>
       <td>${infoCell(id,i)}</td>
@@ -421,6 +430,7 @@ $('ingWrap').addEventListener('input',e=>{
   const tr=e.target.closest('[data-g]'),f=e.target.dataset.f;if(!tr||!f||f==='mode'||f==='unit')return;
   const id=tr.dataset.g,i=S.ings[id];if(!i)return;
   if(f==='name')i.name=e.target.value;
+  else if(f==='color'){i.color=e.target.value}
   else if(f==='ppg'){i.ppg=num(e.target.value);delete i.qty;delete i.price;delete i.yield;i.upd=dnow()}
   else if(f.startsWith('b.')){const k=f.slice(2);i.buy=i.buy||{};i.buy[k]=k==='what'?e.target.value:num(e.target.value);
     if(k!=='what'){if(k==='price')i.upd=dnow();const p=num(i.buy.price),o=outW(i.buy);if(p>0&&o>0)i.ppg=Math.round(p/o*10000)/10000}
@@ -444,6 +454,38 @@ $('addIng').addEventListener('click',()=>{const id=uid();S.ings[id]={name:'새 �
   const inp=document.querySelector(`[data-g="${CSS.escape(id)}"] [data-f="name"]`);inp?.focus();inp?.select()});
 $('q').addEventListener('input',e=>{q=e.target.value.trim();renderIngs()});
 
+/* ---------- drag to reorder ---------- */
+let dragging=false;
+function applyOrder(kind,ids){ids.forEach((id,i)=>{const o=S[kind][id];if(o&&num(o.order)!==i+1){o.order=i+1;save(kind,id)}})}
+function sortable(box,kind){
+  let it=null,moved=false;
+  const items=()=>[...box.querySelectorAll(':scope [data-sort]')].filter(x=>x.closest('[data-sortbox]')===box);
+  const done=()=>{if(!it)return;it.classList.remove('dragging');const ids=items().map(x=>x.dataset.sort);it=null;dragging=false;
+    if(moved){applyOrder(kind,ids);moved=false;renderAll()}};
+  box.addEventListener('pointerdown',e=>{
+    const h=e.target.closest('[data-drag]');if(!h||h.closest('[data-sortbox]')!==box)return;
+    e.preventDefault();it=h.closest('[data-sort]');moved=false;dragging=true;it.classList.add('dragging');
+    try{h.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  box.addEventListener('pointermove',e=>{
+    if(!it)return;e.preventDefault();
+    const L=items(),me=L.indexOf(it);
+    for(const t of L){if(t===it)continue;const r=t.getBoundingClientRect();
+      if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+        const ti=L.indexOf(t);t.parentNode.insertBefore(it,ti<me?t:t.nextSibling);moved=true;break}}
+    const pad=60;if(e.clientY<pad)scrollBy(0,-12);else if(e.clientY>innerHeight-pad)scrollBy(0,12);
+  });
+  box.addEventListener('pointerup',done);box.addEventListener('pointercancel',done);
+  box.addEventListener('keydown',e=>{
+    const h=e.target.closest('[data-drag]');if(!h||h.closest('[data-sortbox]')!==box||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
+    e.preventDefault();const L=items(),me=h.closest('[data-sort]'),i=L.indexOf(me),j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=L.length)return;
+    const ids=L.map(x=>x.dataset.sort);[ids[i],ids[j]]=[ids[j],ids[i]];applyOrder(kind,ids);renderAll();
+    box.querySelector(`[data-sort="${CSS.escape(me.dataset.sort)}"] [data-drag]`)?.focus();
+  });
+}
+const grip=(label)=>`<button type="button" class="grip" data-drag aria-label="${esc(label)} 순서 옮기기 (끌거나 위·아래 화살표)" title="끌어서 순서 바꾸기">⠿</button>`;
+sortable($('menuList'),'menus');sortable($('setWrap'),'sets');sortable($('ingWrap'),'ings');
+
 /* ---------- multiplier, tabs ---------- */
 function multNote(){$('multNote').textContent=`(원가율 ${(100/mult()).toFixed(1)}%)`}
 $('mult').addEventListener('input',e=>{const v=num(e.target.value);if(v<1)return;S.settings.mult=v;save('settings','main');multNote();renderList();refreshEditor()});
@@ -459,6 +501,7 @@ addEventListener('hashchange',()=>show(fromHash()));
 let pend=false;
 const busy=()=>{const a=document.activeElement;return a&&a!==document.body&&a.matches('input,select')&&a.closest('main')};
 function renderAll(){
+  if(dragging){pend=true;return}
   if(!S.menus[sel])sel=byOrder(S.menus)[0]?.[0]||null;
   if(!$('mult').matches(':focus'))$('mult').value=mult();multNote();
   renderList();
