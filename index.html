@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>김밥집 원가 계산기</title>
+<title>정김밥 원가 계산기</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="김밥집 재료 원가를 계산하는 도구. 재료마다 1g당 가격을 넣고, 밥·김 같은 기본 묶음과 야채 많이·야채 조금 묶음(김밥별로 뺄 재료 지정 가능), 메인 재료를 골라 김밥 한 줄 원가와 원가율, 원가에 배수를 곱한 판매가를 본다. 김밥 단면 그림에 재료별 원가 비중이 표시된다. 식당 원가표, 레시피 코스팅, 메뉴 원가 계산기.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -152,7 +152,7 @@ tr.isbuy td{background:light-dark(#fffbea,#1f2418)}
 <header>
   <div class="wrap top">
     <div>
-      <h1>우리 김밥집 <span>원가</span> 계산기</h1>
+      <h1>정김밥 <span>원가</span> 계산기</h1>
       <p class="sub">1g당 가격 하나만 고치면 모든 김밥 원가와 판매가가 다시 계산돼요.</p>
     </div>
     <label class="tgt" for="mult">판매가 = 원가 × <input id="mult" class="num" type="number" inputmode="decimal" min="1" step="0.05" value="2.85"> <span id="multNote"></span></label>
@@ -608,7 +608,7 @@ else{
   auth.onAuthStateChanged(u=>{
     unsubs.forEach(f=>f());unsubs=[];
     if(!u){mode='wait';S.ings={};S.sets={};S.menus={};renderList();$('acct').hidden=true;setStatus('');
-      gate(`<h2>김밥집 원가 계산기</h2><p>사장님 Google 계정으로 로그인하면 어느 기기에서든 같은 데이터를 볼 수 있어요.</p><p><button class="pri" id="gLogin">Google 계정으로 로그인</button></p>`);return}
+      gate(`<h2>정김밥 원가 계산기</h2><p>사장님 Google 계정으로 로그인하면 어느 기기에서든 같은 데이터를 볼 수 있어요.</p><p><button class="pri" id="gLogin">Google 계정으로 로그인</button></p>`);return}
     gate('');setStatus('불러오는 중…');subscribe(u);
   });
 }
