@@ -477,7 +477,7 @@ async function starter(){
 }
 $('bLogout').addEventListener('click',()=>{if(confirm('로그아웃할까요?'))auth.signOut()});
 document.addEventListener('click',e=>{
-  if(e.target.id==='gLogin'){const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(err=>{if(/popup/.test(err.code||''))auth.signInWithRedirect(p);else setStatus('로그인하지 못했어요: '+(err.code||''))})}
+  if(e.target.id==='gLogin'){const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(err=>{if(/popup/.test(err.code||''))auth.signInWithRedirect(p);else setStatus(err.code==='auth/unauthorized-domain'?'Firebase Authentication > 설정 > 승인된 도메인에 jointcompany.github.io를 추가해 주세요.':'로그인하지 못했어요: '+(err.code||''))})}
   else if(e.target.id==='gStarter')starter();
   else if(e.target.id==='gEmpty')gate('');
   else if(e.target.id==='gCopy'){navigator.clipboard.writeText($('gRules').textContent).then(()=>{e.target.textContent='복사했어요'},()=>{})}
@@ -511,7 +511,7 @@ function subscribe(u){
         else gate('');
       }
       renderAll();acct(u);
-    },err=>{clearTimeout(t10);if(err.code==='permission-denied')denied(u);else setStatus('연결이 끊겼어요. 새로고침해 주세요.')}));
+    },err=>{clearTimeout(t10);if(err.code==='permission-denied')denied(u);else if(mode==='wait')setStatus('데이터 저장소에 연결하지 못했어요. Firebase 콘솔에서 Firestore Database를 만들었는지 확인해 주세요. ('+(err.code||'')+')');else setStatus('연결이 끊겼어요. 새로고침해 주세요.')}));
   }
 }
 multNote();show(fromHash());
