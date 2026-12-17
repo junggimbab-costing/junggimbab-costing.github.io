@@ -94,10 +94,22 @@ table.ing{width:100%;border-collapse:collapse;background:var(--card);border:1px 
 .ing td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .ing td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .calc td{background:var(--field)}
-.buy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:400px}
+.buy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:400px;align-items:end}
 .outw{margin:4px 0 0;font-size:13px;color:var(--mute)}.outw:empty{display:none}
 .buy label.f{font-size:13px}
 .ing td.pp{min-width:7.5em;max-width:10.5em;white-space:normal}
+main.wide,header.wide .wrap{max-width:1640px}
+@media(min-width:601px){
+ table.ing{min-width:940px}
+ .ing [data-f=name]{min-width:6.5em}
+ .ing select[data-f=unit]{min-width:4.8em}
+ .ing select[data-f=mode]{min-width:9.8em}
+ .buy{min-width:330px}
+ .ing td.pp{min-width:10.5em;max-width:none}
+ .pp small{white-space:nowrap}
+ .ing td.n{min-width:4em}
+ .ing th{white-space:nowrap}
+}
 .ing [data-f=name]{min-width:5.5em}.ing .amt span{white-space:nowrap}
 .ing select[data-f=unit]{min-width:4.6em}.ing select[data-f=mode]{min-width:9.5em}
 .pp b{font-size:18px}.pp span{color:var(--mute);font-size:14px;margin-left:2px}
@@ -178,7 +190,7 @@ tr.isbuy td{background:light-dark(#fffbea,#1f2418)}
       <input id="q" type="search" placeholder="재료 검색" aria-label="재료 검색">
       <button class="pri" id="addIng">+ 재료 추가</button>
     </div>
-    <div id="ingWrap"></div>
+    <div id="ingWrap" class="scroll"></div>
     <p class="note">“산 가격으로 계산”을 고르고 단위, 산 가격, 조리·손질 후 무게를 넣으면 1g당 원가를 자동으로 구해요. 다음부터는 산 가격만 고치면 돼요. 예: 계란 1판을 부쳐서 1,200g이 되면, 1g당 원가 = 1판 가격 ÷ 1,200.</p>
   </section>
 </main>
@@ -436,7 +448,7 @@ $('q').addEventListener('input',e=>{q=e.target.value.trim();renderIngs()});
 function multNote(){$('multNote').textContent=`(원가율 ${(100/mult()).toFixed(1)}%)`}
 $('mult').addEventListener('input',e=>{const v=num(e.target.value);if(v<1)return;S.settings.mult=v;save('settings','main');multNote();renderList();refreshEditor()});
 const TABS={menus:'',sets:'#sets',ings:'#ingredients'};
-function show(t){view=t;for(const k in TABS){$('v-'+k).hidden=k!==t;$('tab-'+k).setAttribute('aria-selected',k===t)}
+function show(t){view=t;document.querySelector('main').classList.toggle('wide',t==='ings');document.querySelector('header').classList.toggle('wide',t==='ings');for(const k in TABS){$('v-'+k).hidden=k!==t;$('tab-'+k).setAttribute('aria-selected',k===t)}
   if(location.hash!==TABS[t])history.replaceState(null,'',TABS[t]||location.pathname+location.search);
   if(t==='menus')renderEditor();else if(t==='sets')renderSets();else renderIngs()}
 for(const k in TABS)$('tab-'+k).addEventListener('click',()=>show(k));
