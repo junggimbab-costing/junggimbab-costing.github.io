@@ -44,6 +44,20 @@ main{padding-top:20px;padding-bottom:48px}
 h2{font-size:20px;margin:0}
 h3{font-size:17px;margin:0}
 .list{display:grid;gap:8px}
+.fbsum h2{font-size:clamp(20px,2.6vw,26px);line-height:1.3;margin:0 0 12px}
+.fbfigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:20px}
+.fbfigs div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.fbfigs small{display:block;color:var(--mute);font-size:14px}.fbfigs strong{font-size:24px;line-height:1.2}.fbfigs em{display:block;font-style:normal;color:var(--mute);font-size:14px}
+.fblist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.fb{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.fb-hi{border-left-color:var(--carrot)}.fb-warn{border-left-color:var(--egg)}.fb-ok{border-left-color:var(--ok)}.fb-good{border-left-color:#3f7f3a}
+.fbh{display:flex;justify-content:space-between;align-items:center;gap:8px}.fbh b{font-size:18px}
+.badge{font-size:13px;font-weight:700;padding:2px 10px;border-radius:20px;flex:none}
+.b-hi{background:var(--carrot);color:#fff}.b-warn{background:var(--egg);color:#1b211c}.b-ok{background:light-dark(#e3f1e5,#24382a);color:var(--ok)}.b-good{background:#3f7f3a;color:#fff}.b-none{background:var(--field);color:var(--mute)}
+.fbm{margin:0;font-weight:600;line-height:1.45}
+.fbn{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}.fbn b{color:var(--ink)}
+.fbt{margin:0;font-size:14px;color:var(--mute)}
+.fbgo{justify-self:start;padding-inline:0;min-height:36px;color:var(--ink)}
 .mrow{display:flex;gap:4px;align-items:stretch}.mrow .mi{flex:1}
 .grip{flex:none;min-height:44px;min-width:34px;padding:0 4px;border:0;background:none;color:var(--mute);cursor:grab;touch-action:none;font-size:20px;line-height:1;user-select:none;-webkit-user-select:none}
 .grip:hover{color:var(--ink)}
@@ -158,7 +172,8 @@ tr.isbuy td{background:light-dark(#fffbea,#1f2418)}
     <label class="tgt" for="mult">판매가 = 원가 × <input id="mult" class="num" type="number" inputmode="decimal" min="1" step="0.05" value="2.85"> <span id="multNote"></span></label>
   </div>
   <div class="wrap"><nav role="tablist">
-    <button role="tab" id="tab-menus" aria-selected="true">김밥 원가</button>
+    <button role="tab" id="tab-feedback" aria-selected="true">피드백</button>
+    <button role="tab" id="tab-menus" aria-selected="false">김밥 원가</button>
     <button role="tab" id="tab-sets" aria-selected="false">재료 묶음</button>
     <button role="tab" id="tab-ings" aria-selected="false">재료 가격</button>
   </nav></div>
@@ -177,7 +192,13 @@ tr.isbuy td{background:light-dark(#fffbea,#1f2418)}
   </div>
   <div class="gate panel" id="gate" hidden></div>
 
-  <section id="v-menus">
+  <section id="v-feedback">
+    <div id="fbSum" class="fbsum"></div>
+    <div id="fbList" class="fblist"></div>
+    <p class="note">목표 원가율은 맨 위 “판매가 = 원가 × 배수”로 정해져요. 위험은 목표보다 3%p 넘게 높을 때, 주의는 조금 높을 때, 좋음은 목표보다 5%p 넘게 낮을 때예요.</p>
+  </section>
+
+  <section id="v-menus" hidden>
     <div class="grid">
       <div>
         <div class="tools"><h2>김밥</h2><button class="pri" id="addMenu">+ 김밥 추가</button></div>
@@ -214,7 +235,7 @@ tr.isbuy td{background:light-dark(#fffbea,#1f2418)}
 const PAL=['#e8632b','#f2c230','#4f8a3c','#d9506a','#8a5a3c','#c9a227','#6b8f9a','#b5651d','#9b5fb0','#3f7f6e'];
 const UNITS=['g','장','개','ml'];
 const S={ings:{},sets:{},menus:{},settings:{mult:2.85}};
-let sel=null,mode='wait',db=null,q='',calcOpen=null,view='menus';
+let sel=null,mode='wait',db=null,q='',calcOpen=null,view='feedback';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
@@ -454,6 +475,51 @@ $('addIng').addEventListener('click',()=>{const id=uid();S.ings[id]={name:'새 �
   const inp=document.querySelector(`[data-g="${CSS.escape(id)}"] [data-f="name"]`);inp?.focus();inp?.select()});
 $('q').addEventListener('input',e=>{q=e.target.value.trim();renderIngs()});
 
+/* ---------- feedback ---------- */
+const up100=n=>Math.ceil(n/100)*100,up10=n=>Math.ceil(n/10)*10;
+function judge(m){
+  const c=menuCost(m),p=num(m.price),k=mult(),t=100/k,r=p?c/p*100:0;
+  const zero=[...new Set(expand(m).filter(it=>num(it.amt)>0&&!ppg(S.ings[it.ing])).map(it=>S.ings[it.ing]?.name).filter(Boolean))];
+  const noAmt=expand(m).filter(it=>!num(it.amt)).length;
+  const agg={};for(const it of expand(m)){const v=lineCost(it);if(v>0)agg[it.ing]=(agg[it.ing]||0)+v}
+  const top=Object.entries(agg).sort((a,b)=>b[1]-a[1])[0];
+  const topTxt=top&&c?`원가에서 가장 큰 재료는 ${S.ings[top[0]]?.name} ${won(top[1])}(${Math.round(top[1]/c*100)}%)예요.`:'';
+  let lv,msg,tip='';
+  if(!c||!p){lv='none';msg=!p?'판매가가 비어 있어 비교할 수 없어요. 김밥 원가 탭에서 판매가를 넣어 주세요.':'재료 구성이나 양이 비어 있어 원가를 계산할 수 없어요.'}
+  else if(r>t+3){lv='bad';const raise=up100(c*k)-p,cut=up10(c-p/k);
+    msg=`마진이 부족해요. 판매가를 ${won(up100(c*k))}으로 ${won(raise)} 올리거나, 원가를 ${won(cut)} 줄이면 목표 원가율에 맞아요.`;tip=topTxt&&`${topTxt} 양을 줄이거나 더 싼 곳을 찾아보세요.`}
+  else if(r>t){lv='warn';const raise=up100(c*k)-p,cut=up10(c-p/k);
+    msg=`목표보다 살짝 높아요. 판매가를 ${won(raise)} 올리거나 원가를 ${won(cut)}만 줄여도 목표에 들어와요.`;tip=topTxt}
+  else if(r>=t-5){lv='ok';msg='목표 원가율 안이에요. 지금 가격이 적당해요.';tip=topTxt}
+  else{lv='good';msg=`마진이 넉넉한 효자 메뉴예요. 한 줄에 ${won(p-c)}이 남아요.`;tip='잘 팔린다면 이대로 두고, 손님 반응이 약하면 재료를 조금 더 넣어도 돼요.'}
+  const warn=[zero.length?`${zero.join(', ')} 가격이 0원이라 실제 원가보다 낮게 나와요.`:'',noAmt?`양이 0인 재료가 ${noAmt}개 있어요.`:''].filter(Boolean).join(' ');
+  return{c,p,r,t,lv,msg,tip,warn};
+}
+const LV={bad:['위험','hi'],warn:['주의','warn'],ok:['적정','ok'],good:['좋음','good'],none:['확인 필요','none']};
+function renderFeedback(){
+  const L=byOrder(S.menus);
+  if(!L.length){$('fbList').innerHTML=mode==='wait'?'':'<div class="empty">아직 김밥이 없어요.</div>';$('fbSum').innerHTML='';return}
+  const J=L.map(([id,m])=>({id,m,...judge(m)})),t=100/mult();
+  const valid=J.filter(j=>j.lv!=='none'),over=valid.filter(j=>j.r>t),avg=valid.length?valid.reduce((a,j)=>a+j.r,0)/valid.length:0;
+  const worst=[...valid].sort((a,b)=>b.r-a.r)[0],best=[...valid].sort((a,b)=>(b.p-b.c)-(a.p-a.c))[0];
+  $('fbSum').innerHTML=`<h2>${over.length?`김밥 ${valid.length}종 중 ${over.length}종이 목표 원가율(${t.toFixed(1)}%)보다 높아요`:`김밥 ${valid.length}종 모두 목표 원가율(${t.toFixed(1)}%) 안이에요`}</h2>
+  <div class="fbfigs">
+    <div><small>평균 원가율</small><strong class="${avg>t?'hi-t':'ok-t'}">${avg.toFixed(1)}%</strong></div>
+    ${worst?`<div><small>원가율이 가장 높은 김밥</small><strong>${esc(worst.m.name)}</strong><em>${worst.r.toFixed(1)}%</em></div>`:''}
+    ${best?`<div><small>한 줄 마진이 가장 큰 김밥</small><strong>${esc(best.m.name)}</strong><em>${won(best.p-best.c)}</em></div>`:''}
+  </div>`;
+  const ord={bad:0,warn:1,none:2,ok:3,good:4};
+  $('fbList').innerHTML=J.sort((a,b)=>ord[a.lv]-ord[b.lv]||b.r-a.r).map(j=>{const[lab,cls]=LV[j.lv];return `<article class="fb fb-${cls}">
+    <div class="fbh"><b>${esc(j.m.name||'이름 없는 김밥')}</b><span class="badge b-${cls}">${lab}</span></div>
+    <p class="fbm">${esc(j.msg)}</p>
+    ${j.lv!=='none'?`<div class="fbn"><span>원가 <b>${won(j.c)}</b></span><span>판매가 <b>${won(j.p)}</b></span><span>원가율 <b class="${j.r>j.t?'hi-t':'ok-t'}">${j.r.toFixed(1)}%</b></span><span>마진 <b>${won(j.p-j.c)}</b></span></div>
+    <span class="bar"><i class="${j.r>j.t?'hi':''}" style="width:${Math.min(j.r,100)}%"></i><u style="left:${Math.min(j.t,100)}%"></u></span>`:''}
+    ${j.tip?`<p class="fbt">${esc(j.tip)}</p>`:''}${j.warn?`<p class="fbt hi-t">${esc(j.warn)}</p>`:''}
+    <button class="ghost fbgo" data-go="${esc(j.id)}">이 김밥 고치기 →</button>
+  </article>`}).join('');
+}
+$('fbList').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;sel=b.dataset.go;show('menus');renderList();scrollTo(0,0)});
+
 /* ---------- drag to reorder ---------- */
 let dragging=false;
 function applyOrder(kind,ids){ids.forEach((id,i)=>{const o=S[kind][id];if(o&&num(o.order)!==i+1){o.order=i+1;save(kind,id)}})}
@@ -488,13 +554,13 @@ sortable($('menuList'),'menus');sortable($('setWrap'),'sets');sortable($('ingWra
 
 /* ---------- multiplier, tabs ---------- */
 function multNote(){$('multNote').textContent=`(원가율 ${(100/mult()).toFixed(1)}%)`}
-$('mult').addEventListener('input',e=>{const v=num(e.target.value);if(v<1)return;S.settings.mult=v;save('settings','main');multNote();renderList();refreshEditor()});
-const TABS={menus:'',sets:'#sets',ings:'#ingredients'};
+$('mult').addEventListener('input',e=>{const v=num(e.target.value);if(v<1)return;S.settings.mult=v;save('settings','main');multNote();renderList();refreshEditor();if(view==='feedback')renderFeedback()});
+const TABS={feedback:'',menus:'#menus',sets:'#sets',ings:'#ingredients'};
 function show(t){view=t;document.querySelector('main').classList.toggle('wide',t==='ings');document.querySelector('header').classList.toggle('wide',t==='ings');for(const k in TABS){$('v-'+k).hidden=k!==t;$('tab-'+k).setAttribute('aria-selected',k===t)}
   if(location.hash!==TABS[t])history.replaceState(null,'',TABS[t]||location.pathname+location.search);
-  if(t==='menus')renderEditor();else if(t==='sets')renderSets();else renderIngs()}
+  if(t==='feedback')renderFeedback();else if(t==='menus')renderEditor();else if(t==='sets')renderSets();else renderIngs()}
 for(const k in TABS)$('tab-'+k).addEventListener('click',()=>show(k));
-const fromHash=()=>Object.keys(TABS).find(k=>TABS[k]&&TABS[k]===location.hash)||'menus';
+const fromHash=()=>Object.keys(TABS).find(k=>TABS[k]&&TABS[k]===location.hash)||'feedback';
 addEventListener('hashchange',()=>show(fromHash()));
 
 /* ---------- render & sync ---------- */
@@ -506,7 +572,7 @@ function renderAll(){
   if(!$('mult').matches(':focus'))$('mult').value=mult();multNote();
   renderList();
   if(busy()){pend=true;refreshEditor();refreshRows();refreshSets();return}
-  if(view==='menus')renderEditor();else if(view==='sets')renderSets();else renderIngs();
+  if(view==='feedback')renderFeedback();else if(view==='menus')renderEditor();else if(view==='sets')renderSets();else renderIngs();
 }
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!busy()){pend=false;renderAll()}},0));
 const K=['ings','sets','menus','settings'];
@@ -524,7 +590,7 @@ function apply(kind,snap){
   for(const id of Object.keys(next))if(dirty.has(kind+'/'+id)&&!S[kind][id])delete next[id];
   S[kind]=next;
 }
-function gate(html){const g=$('gate');g.innerHTML=html;g.hidden=!html;for(const k of['menus','sets','ings'])if(html)$('v-'+k).hidden=true;if(!html)show(view)}
+function gate(html){const g=$('gate');g.innerHTML=html;g.hidden=!html;for(const k of['feedback','menus','sets','ings'])if(html)$('v-'+k).hidden=true;if(!html)show(view)}
 const daysAgo=d=>{if(!d)return null;const t=new Date(d+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);return Math.round((n-t)/864e5)};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function acct(u){
