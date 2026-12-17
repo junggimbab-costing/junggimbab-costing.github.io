@@ -94,6 +94,15 @@ table.ing{width:100%;border-collapse:collapse;background:var(--card);border:1px 
 .ing td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .ing td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .calc td{background:var(--field)}
+.buy{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:440px}
+.outw{margin:4px 0 0;font-size:13px;color:var(--mute)}.outw:empty{display:none}
+.buy label.f{font-size:13px}
+.ing td.pp{min-width:7.5em}
+.ing select[data-f=unit]{min-width:4.6em}.ing select[data-f=mode]{min-width:9.5em}
+.pp b{font-size:18px}.pp span{color:var(--mute);font-size:14px;margin-left:2px}
+.pp small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+tr.isbuy td{background:light-dark(#fffbea,#1f2418)}
+@media(max-width:600px){.buy{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .calc .cbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;padding:6px 0}
 .calc p{margin:0;font-size:14px;color:var(--mute)}
 .calc b{font-size:18px;color:var(--ink)}
@@ -169,7 +178,7 @@ table.ing{width:100%;border-collapse:collapse;background:var(--card);border:1px 
       <button class="pri" id="addIng">+ 재료 추가</button>
     </div>
     <div id="ingWrap"></div>
-    <p class="note">1g당 가격을 모르면 “계산”을 누르세요. 산 가격과 손질·조리한 뒤의 무게로 구해 줘요. 예: 계란 30구 8,400원을 부쳐서 2,100g이 되면 1g당 4원.</p>
+    <p class="note">“산 가격으로 계산”을 고르고 단위, 단위 무게, 감소율을 한 번 넣어 두면, 다음부터는 가격만 고치면 돼요. 조리 후 무게 = 단위 무게 × (1 − 감소율), 1g당 원가 = 가격 ÷ 조리 후 무게. 예: 계란 1판 1,730g, 감소율 30.64% → 조리 후 약 1,200g.</p>
   </section>
 </main>
 
@@ -190,7 +199,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('ko-KR');
 const won=n=>isFinite(n)?Math.round(n).toLocaleString('ko-KR')+'원':'–';
-const ppg=i=>!i?0:i.ppg!=null?num(i.ppg):(num(i.qty)*num(i.yield||100)/100>0?num(i.price)/(num(i.qty)*num(i.yield||100)/100):0);
+const outW=b=>!b?0:num(b.w)>0?num(b.w)*(1-Math.min(num(b.loss),99.9)/100):num(b.out);
+const ppg=i=>!i?0:(i.mode==='buy'&&num(i.buy?.price)>0&&outW(i.buy)>0)?num(i.buy.price)/outW(i.buy):i.ppg!=null?num(i.ppg):(num(i.qty)*num(i.yield||100)/100>0?num(i.price)/(num(i.qty)*num(i.yield||100)/100):0);
 const unitOf=i=>i&&i.unit?i.unit:'g';
 const color=id=>{const i=S.ings[id];if(i&&i.color)return i.color;let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return PAL[Math.abs(h)%PAL.length]};
 const lineCost=it=>num(it.amt)*ppg(S.ings[it.ing]);
@@ -218,6 +228,8 @@ function flush(kind,id){
     setStatus(e&&e.code==='permission-denied'?'저장 권한이 없어요. 사장님 계정으로 로그인했는지 확인해 주세요.':'저장하지 못했어요. 인터넷 연결을 확인해 주세요.')});
 }
 function remove(kind,id){delete S[kind][id];save(kind,id)}
+function flushAll(){for(const k of Object.keys(timers)){if(!dirty.has(k))continue;clearTimeout(timers[k]);delete timers[k];const p=k.indexOf('/');flush(k.slice(0,p),k.slice(p+1))}}
+addEventListener('pagehide',flushAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll()});
 function setStatus(t){$('status').textContent=t}
 
 /* ---------- undo ---------- */
@@ -364,42 +376,59 @@ $('setWrap').addEventListener('click',e=>{const b=e.target.closest('[data-delset
 
 /* ---------- ingredients ---------- */
 function usedBy(id){return Object.values(S.sets).filter(s=>(s.items||[]).some(i=>i.ing===id)).length+Object.values(S.menus).filter(m=>(m.items||[]).some(i=>i.ing===id)).length}
+const dnow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dtxt=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return `${m}월 ${d}일 수정`};
+const isBuy=i=>i&&i.mode==='buy';
+function ppgCell(i){const u=unitOf(i),v=ppg(i),b=i.buy||{};
+  const o=outW(b),ok=isBuy(i)&&num(b.price)>0&&o>0;
+  return `<b>${v?fmt(v):'–'}</b><span>원/${esc(u)}</span>${ok?`<small>${fmt(num(b.price))}원 ÷ 조리 후 ${fmt(Math.round(o*10)/10)}${esc(u)}</small>`:isBuy(i)?`<small class="hi-t">가격과 단위 무게를 넣으면 자동 계산돼요</small>`:''}${i.upd?`<small>${esc(dtxt(i.upd))}</small>`:''}`}
+function infoCell(id,i){const u=unitOf(i),b=i.buy||{};
+  if(!isBuy(i))return `<div class="amt"><input class="num" data-f="ppg" type="number" inputmode="decimal" min="0" step="any" value="${esc(fmt(ppg(i)).replace(/,/g,''))}" aria-label="1${esc(u)}당 가격"><span>원/${esc(u)}</span></div>`;
+  const o=outW(b);
+  return `<div class="buy">
+    <label class="f">단위<input data-f="b.what" value="${esc(b.what||'')}" placeholder="예: 1판"></label>
+    <label class="f">가격 (원)<input class="num" data-f="b.price" type="number" inputmode="numeric" min="0" step="10" value="${esc(b.price??'')}" placeholder="8400"></label>
+    <label class="f">단위 무게 (${esc(u)})<input class="num" data-f="b.w" type="number" inputmode="decimal" min="0" step="any" value="${esc(b.w??'')}" placeholder="1730"></label>
+    <label class="f">감소율 (%)<input class="num" data-f="b.loss" type="number" inputmode="decimal" min="0" max="99" step="any" value="${esc(b.loss??'')}" placeholder="0"></label>
+  </div><p class="outw" data-ow="${esc(id)}">${o>0?`조리 후 무게 ${fmt(Math.round(o*10)/10)}${esc(u)}`:''}</p>`}
 function renderIngs(){
   const L=ingsSorted().filter(([,i])=>!q||String(i.name).includes(q));
   if(!Object.keys(S.ings).length){$('ingWrap').innerHTML=mode==='wait'?'':'<div class="empty">재료를 추가하세요.</div>';return}
-  $('ingWrap').innerHTML=`<table class="ing stack"><thead><tr><th>재료</th><th>단위</th><th>단위당 가격 (원)</th><th>쓰는 곳</th><th><span hidden>도구</span></th></tr></thead><tbody>
-    ${L.map(([id,i])=>`<tr data-g="${esc(id)}">
+  $('ingWrap').innerHTML=`<table class="ing stack"><thead><tr><th>재료</th><th>계산 단위</th><th>가격 정하는 방법</th><th>가격 정보</th><th>단위당 원가</th><th>쓰는 곳</th><th><span hidden>삭제</span></th></tr></thead><tbody>
+    ${L.map(([id,i])=>`<tr data-g="${esc(id)}"${isBuy(i)?' class="isbuy"':''}>
       <td><div class="amt"><i class="dot" style="background:${color(id)}"></i><input data-f="name" value="${esc(i.name)}" aria-label="재료 이름"></div></td>
       <td><select data-f="unit" aria-label="단위">${UNITS.map(u=>`<option${u===unitOf(i)?' selected':''}>${u}</option>`).join('')}</select></td>
-      <td><div class="amt"><input class="num" data-f="ppg" type="number" inputmode="decimal" min="0" step="any" value="${esc(fmt(ppg(i)).replace(/,/g,''))}" aria-label="단위당 가격"><span>원/${esc(unitOf(i))}</span></div></td>
+      <td><select data-f="mode" aria-label="가격 정하는 방법"><option value="direct"${isBuy(i)?'':' selected'}>직접 입력</option><option value="buy"${isBuy(i)?' selected':''}>산 가격으로 계산</option></select></td>
+      <td>${infoCell(id,i)}</td>
+      <td class="n pp" data-pp="${esc(id)}">${ppgCell(i)}</td>
       <td class="n">${usedBy(id)}곳</td>
-      <td><button class="ghost" data-calc="${esc(id)}" aria-expanded="${calcOpen===id}">계산</button><button class="ghost" data-delg="${esc(id)}" aria-label="재료 삭제">✕</button></td></tr>
-      ${calcOpen===id?`<tr class="calc"><td colspan="5"><div class="cbox">
-        <label class="f">산 가격 (원)<input class="num" id="cP" type="number" inputmode="numeric" min="0" placeholder="8400"></label>
-        <label class="f">산 양 (${esc(unitOf(i))})<input class="num" id="cQ" type="number" inputmode="decimal" min="0" placeholder="${unitOf(i)==='g'?'1800':'30'}"></label>
-        <label class="f">손질·조리 후 무게 (${esc(unitOf(i))}, 없으면 비워두기)<input class="num" id="cA" type="number" inputmode="decimal" min="0" placeholder="2100"></label>
-        <div><p>1${esc(unitOf(i))}당 <b id="cR">–</b></p><button class="pri" id="cApply" data-id="${esc(id)}" disabled>이 가격 쓰기</button></div>
-      </div></td></tr>`:''}`).join('')}
+      <td><button class="ghost" data-delg="${esc(id)}" aria-label="재료 삭제">✕</button></td></tr>`).join('')}
     </tbody></table>${L.length?'':'<p class="note">검색 결과가 없어요.</p>'}`;
 }
-function calcVal(){const p=num($('cP')?.value),a=num($('cA')?.value)||num($('cQ')?.value);return p>0&&a>0?p/a:0}
 $('ingWrap').addEventListener('input',e=>{
-  if(['cP','cQ','cA'].includes(e.target.id)){const v=calcVal();$('cR').textContent=v?fmt(v)+'원':'–';$('cApply').disabled=!v;return}
-  const tr=e.target.closest('[data-g]'),f=e.target.dataset.f;if(!tr||!f)return;
+  const tr=e.target.closest('[data-g]'),f=e.target.dataset.f;if(!tr||!f||f==='mode'||f==='unit')return;
   const id=tr.dataset.g,i=S.ings[id];if(!i)return;
-  if(f==='ppg'){i.ppg=num(e.target.value);delete i.qty;delete i.price;delete i.yield}else i[f]=e.target.value;
-  save('ings',id);afterChange();
+  if(f==='name')i.name=e.target.value;
+  else if(f==='ppg'){i.ppg=num(e.target.value);delete i.qty;delete i.price;delete i.yield;i.upd=dnow()}
+  else if(f.startsWith('b.')){const k=f.slice(2);i.buy=i.buy||{};i.buy[k]=k==='what'?e.target.value:num(e.target.value);
+    if(k!=='what'){if(k==='price')i.upd=dnow();const p=num(i.buy.price),o=outW(i.buy);if(p>0&&o>0)i.ppg=Math.round(p/o*10000)/10000}
+    const ow=tr.querySelector('[data-ow]');if(ow){const o=outW(i.buy);ow.textContent=o>0?`조리 후 무게 ${fmt(Math.round(o*10)/10)}${unitOf(i)}`:''}}
+  save('ings',id);const pc=tr.querySelector('[data-pp]');if(pc)pc.innerHTML=ppgCell(i);afterChange();
 });
-$('ingWrap').addEventListener('change',e=>{if(e.target.dataset.f==='unit')renderIngs()});
+$('ingWrap').addEventListener('change',e=>{
+  const tr=e.target.closest('[data-g]'),f=e.target.dataset.f;if(!tr||(f!=='mode'&&f!=='unit'))return;
+  const id=tr.dataset.g,i=S.ings[id];if(!i)return;
+  if(f==='unit')i.unit=e.target.value;
+  else{i.mode=e.target.value;if(i.mode==='buy')i.buy=i.buy||{what:'',price:'',w:'',loss:''};delete i.qty;delete i.price;delete i.yield}
+  save('ings',id);renderIngs();afterChange();
+  const n=document.querySelector(`[data-g="${CSS.escape(id)}"] [data-f="${f==='mode'&&i.mode==='buy'?'b.what':f}"]`);n?.focus();
+});
 $('ingWrap').addEventListener('click',e=>{
-  const c=e.target.closest('[data-calc]');if(c){calcOpen=calcOpen===c.dataset.calc?null:c.dataset.calc;renderIngs();$('cP')?.focus();return}
-  if(e.target.id==='cApply'){const id=e.target.dataset.id,i=S.ings[id],v=calcVal();if(!i||!v)return;const old=ppg(i);i.ppg=Math.round(v*100)/100;delete i.qty;delete i.price;delete i.yield;save('ings',id);calcOpen=null;renderIngs();afterChange();
-    toast(`${i.name} 1${unitOf(i)}당 ${fmt(i.ppg)}원으로 바꿨어요`,()=>{const ii=S.ings[id];if(!ii)return;ii.ppg=old;save('ings',id);renderIngs();afterChange()});return}
   const b=e.target.closest('[data-delg]');if(!b)return;const id=b.dataset.delg,old=S.ings[id],n=usedBy(id);
   remove('ings',id);renderIngs();renderList();renderEditor();
   toast(`“${old.name}” 삭제했어요${n?` (${n}곳 원가에서 빠짐)`:''}`,()=>{S.ings[id]=old;save('ings',id);renderIngs();renderList();renderEditor()});
 });
-$('addIng').addEventListener('click',()=>{const id=uid();S.ings[id]={name:'새 재료',unit:'g',ppg:0,order:nextOrder(S.ings)};save('ings',id);q='';$('q').value='';renderIngs();
+$('addIng').addEventListener('click',()=>{const id=uid();S.ings[id]={name:'새 재료',unit:'g',ppg:0,mode:'buy',buy:{what:'',price:'',w:'',loss:''},order:nextOrder(S.ings)};save('ings',id);q='';$('q').value='';renderIngs();
   const inp=document.querySelector(`[data-g="${CSS.escape(id)}"] [data-f="name"]`);inp?.focus();inp?.select()});
 $('q').addEventListener('input',e=>{q=e.target.value.trim();renderIngs()});
 
