@@ -24,11 +24,11 @@ if(/^#(menus|sets|ingredients)$/.test(location.hash))location.replace('cost/'+lo
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;min-height:100vh}
 header{background:var(--bg);padding:36px 0 8px}
-.logo{display:block;width:min(420px,78vw);height:auto}
+.logo{display:block;width:min(420px,78vw);height:auto;margin:0 auto}
 .wrap{max-width:960px;margin:0 auto;padding:0 20px}
 h1{font:400 clamp(40px,8vw,64px)/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
 h1 span{color:var(--egg)}
-.sub{margin:16px 0 0;font-size:20px;font-weight:700}
+.sub{margin:28px 0 12px;text-align:center;font:400 clamp(32px,8.6vw,56px)/1.25 "Black Han Sans",sans-serif;letter-spacing:.5px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 main.wrap{padding-top:24px;padding-bottom:48px}
 .grid{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
@@ -52,7 +52,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 20px 32px}
       <source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)">
       <img class="logo" src="icons/logo.png" alt="" width="1000" height="469">
     </picture></h1>
-    <p class="sub">대표님 환영합니다 👋</p>
+    <p class="sub">대표님 환영합니다 🙇</p>
   </div>
 </header>
 <main class="wrap">
