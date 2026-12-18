@@ -25,7 +25,7 @@ if(/^#(menus|sets|ingredients)$/.test(location.hash))location.replace('cost/'+lo
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Chosunilbo_myungjo","Nanum Myeongjo","AppleMyungjo",serif;min-height:100vh}
 header{background:var(--bg);min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;position:relative;text-align:center}
 .logo{display:block;width:min(360px,64vw);height:auto;margin:0 auto}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 h1{font:400 clamp(40px,8vw,64px)/1.05 "Chosunilbo_myungjo","Nanum Myeongjo","AppleMyungjo",serif;margin:0;letter-spacing:.5px}
 h1 span{color:var(--egg)}
 .sub{margin:6vh 0 0;font:400 clamp(30px,9.6vw,84px)/1.2 "Chosunilbo_myungjo","Nanum Myeongjo","AppleMyungjo",serif;letter-spacing:-.01em;word-break:keep-all}
@@ -35,19 +35,20 @@ h1 span{color:var(--egg)}
 @keyframes bob{50%{transform:translate(-50%,6px)}}
 @media(prefers-reduced-motion:reduce){.down{animation:none}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-main.wrap{padding-top:40px;padding-bottom:48px}
-.grid{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
-.card{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;color:inherit;text-decoration:none;min-height:132px;position:relative}
+main.wrap{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:48px;padding-bottom:48px}
+.grid{width:100%}
+.grid{display:grid;grid-template-columns:1fr;gap:18px}@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.card{display:flex;gap:20px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px 28px;color:inherit;text-decoration:none;min-height:168px;position:relative}
 a.card{transition:transform .15s,box-shadow .15s}
 a.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgb(0 0 0/.12)}
 a.card:focus-visible{outline:3px solid var(--egg);outline-offset:2px}
-.ico{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:light-dark(#f4f3ec,#202a23)}
-.card h2{margin:2px 0 4px;font-size:20px}
-.card p{margin:0;color:var(--mute);font-size:15px}
-.go{position:absolute;right:20px;bottom:16px;font-weight:700;color:var(--ink)}
+.ico{flex:none;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:32px;background:light-dark(#f4f3ec,#202a23)}
+.card h2{margin:2px 0 6px;font-size:25px}
+.card p{margin:0;color:var(--mute);font-size:17px}
+.go{position:absolute;right:24px;bottom:18px;font-size:20px;font-weight:700;color:var(--ink)}
 .soon{opacity:.55}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:light-dark(#ecebe2,#2a342c);color:var(--mute);margin-left:6px;vertical-align:2px}
-footer{color:var(--mute);font-size:13px;text-align:center;padding:0 20px 32px}
+footer{display:none}
 </style>
 </head>
 <body>
@@ -64,7 +65,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 20px 32px}
 <main class="wrap" id="menu">
   <div class="grid">
     <a class="card" href="cost/">
-      <div class="ico" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="52" height="52" style="border-radius:14px;display:block"></div>
+      <div class="ico" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="64" height="64" style="border-radius:16px;display:block"></div>
       <div><h2>원가 계산</h2><p>재료 가격, 김밥별 원가와 판매가, 마진 피드백</p></div>
       <span class="go" aria-hidden="true">→</span>
     </a>
