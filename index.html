@@ -23,13 +23,15 @@ if(/^#(menus|sets|ingredients)$/.test(location.hash))location.replace('cost/'+lo
 --line:light-dark(#e3e2d8,#2c362e);--nori:#18231b;--egg:#f2c230}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;min-height:100vh}
-header{background:var(--nori);color:#eef0e8;padding:44px 0 40px}
+header{background:var(--bg);padding:36px 0 8px}
+.logo{display:block;width:min(420px,78vw);height:auto}
 .wrap{max-width:960px;margin:0 auto;padding:0 20px}
 h1{font:400 clamp(40px,8vw,64px)/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
 h1 span{color:var(--egg)}
-.sub{margin:10px 0 0;color:#c9d3c8}
-main.wrap{padding-top:28px;padding-bottom:48px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.sub{margin:14px 0 0;color:var(--mute)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+main.wrap{padding-top:24px;padding-bottom:48px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
 .card{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;color:inherit;text-decoration:none;min-height:132px;position:relative}
 a.card{transition:transform .15s,box-shadow .15s}
 a.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgb(0 0 0/.12)}
@@ -46,7 +48,10 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 20px 32px}
 <body>
 <header>
   <div class="wrap">
-    <h1>정<span>김밥</span></h1>
+    <h1><span class="vh">정김밥</span><picture>
+      <source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)">
+      <img class="logo" src="icons/logo.png" alt="" width="1000" height="469">
+    </picture></h1>
     <p class="sub">가게 관리에 필요한 걸 한곳에서 봐요.</p>
   </div>
 </header>
