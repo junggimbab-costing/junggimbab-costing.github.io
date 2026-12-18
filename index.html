@@ -15,22 +15,26 @@
 /* 예전 주소(/#menus 등)로 들어온 경우 원가 계산기로 보내기 */
 if(/^#(menus|sets|ingredients)$/.test(location.hash))location.replace('cost/'+location.hash);
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/Chosunilbo_myungjo.woff" as="font" type="font/woff" crossorigin>
 <style>
+@font-face{font-family:"Chosunilbo_myungjo";src:url("fonts/Chosunilbo_myungjo.woff") format("woff");font-weight:normal;font-style:normal;font-display:swap}
 :root{color-scheme:light dark;
 --bg:light-dark(#fbfaf5,#121813);--card:light-dark(#fff,#1a221c);--ink:light-dark(#1b211c,#eef0e8);--mute:light-dark(#5d665f,#a3ada4);
 --line:light-dark(#e3e2d8,#2c362e);--nori:#18231b;--egg:#f2c230}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;min-height:100vh}
-header{background:var(--bg);padding:36px 0 8px}
-.logo{display:block;width:min(420px,78vw);height:auto;margin:0 auto}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Chosunilbo_myungjo","Nanum Myeongjo","AppleMyungjo",serif;min-height:100vh}
+header{background:var(--bg);min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;position:relative;text-align:center}
+.logo{display:block;width:min(360px,64vw);height:auto;margin:0 auto}
 .wrap{max-width:960px;margin:0 auto;padding:0 20px}
-h1{font:400 clamp(40px,8vw,64px)/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
+h1{font:400 clamp(40px,8vw,64px)/1.05 "Chosunilbo_myungjo","Nanum Myeongjo","AppleMyungjo",serif;margin:0;letter-spacing:.5px}
 h1 span{color:var(--egg)}
-.sub{margin:28px 0 12px;text-align:center;font:400 clamp(32px,8.6vw,56px)/1.25 "Black Han Sans",sans-serif;letter-spacing:.5px}
+.sub{margin:6vh 0 0;font:400 clamp(48px,13.5vw,128px)/1.2 "Chosunilbo_myungjo","Nanum Myeongjo","AppleMyungjo",serif;letter-spacing:-.01em;word-break:keep-all}
+.down{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);color:var(--mute);text-decoration:none;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:2px;animation:bob 1.8s ease-in-out infinite}
+.down b{font-size:22px;line-height:1}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+@media(prefers-reduced-motion:reduce){.down{animation:none}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-main.wrap{padding-top:24px;padding-bottom:48px}
+main.wrap{padding-top:40px;padding-bottom:48px}
 .grid{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
 .card{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;color:inherit;text-decoration:none;min-height:132px;position:relative}
 a.card{transition:transform .15s,box-shadow .15s}
@@ -47,15 +51,16 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 20px 32px}
 </head>
 <body>
 <header>
-  <div class="wrap">
+  <div>
     <h1><span class="vh">정김밥</span><picture>
       <source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)">
       <img class="logo" src="icons/logo.png" alt="" width="1000" height="469">
     </picture></h1>
-    <p class="sub">대표님 환영합니다 🙇</p>
+    <p class="sub">대표님<br>환영합니다 🙇</p>
   </div>
+  <a class="down" href="#menu">메뉴 보기<b aria-hidden="true">↓</b></a>
 </header>
-<main class="wrap">
+<main class="wrap" id="menu">
   <div class="grid">
     <a class="card" href="cost/">
       <div class="ico" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="52" height="52" style="border-radius:14px;display:block"></div>

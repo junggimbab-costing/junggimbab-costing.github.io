@@ -11,15 +11,15 @@
 <meta name="apple-mobile-web-app-title" content="정김밥 원가">
 <meta name="theme-color" content="#18231b">
 <meta name="description" content="김밥집 재료 원가를 계산하는 도구. 재료마다 1g당 가격을 넣고, 밥·김 같은 기본 묶음과 야채 많이·야채 조금 묶음(김밥별로 뺄 재료 지정 가능), 메인 재료를 골라 김밥 한 줄 원가와 원가율, 원가에 배수를 곱한 판매가를 본다. 김밥 단면 그림에 재료별 원가 비중이 표시된다. 식당 원가표, 레시피 코스팅, 메뉴 원가 계산기.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/Chosunilbo_myungjo.woff" as="font" type="font/woff" crossorigin>
 <style>
+@font-face{font-family:"Chosunilbo_myungjo";src:url("../fonts/Chosunilbo_myungjo.woff") format("woff");font-weight:normal;font-style:normal;font-display:swap}
 :root{color-scheme:light dark;
 --bg:light-dark(#fbfaf5,#121813);--card:light-dark(#fff,#1a221c);--ink:light-dark(#1b211c,#eef0e8);--mute:light-dark(#5d665f,#a3ada4);
 --line:light-dark(#e3e2d8,#2c362e);--nori:#18231b;--nori2:#22332a;--egg:#f2c230;--carrot:light-dark(#d4521c,#f07a45);--ok:light-dark(#2f7a3a,#7cc487);--field:light-dark(#f4f3ec,#202a23)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Chosunilbo_myungjo","Nanum Myeongjo","AppleMyungjo",serif;overflow-x:clip}
 .scroll{overflow-x:auto}
 button,input,select{font:inherit;color:inherit}
 input,select{font-size:16px;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
@@ -33,7 +33,7 @@ button.ghost:hover{color:var(--carrot)}
 header{background:var(--nori);color:#f3f1e6}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 .top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;padding-top:28px;padding-bottom:18px}
-h1{font:400 clamp(32px,5vw,48px)/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
+h1{font:400 clamp(32px,5vw,48px)/1.05 "Chosunilbo_myungjo","Nanum Myeongjo","AppleMyungjo",serif;margin:0;letter-spacing:.5px}
 h1 span{color:var(--egg)}
 h1 a{color:inherit;text-decoration:none}.homelink{display:inline-block;color:#c9d3c8;text-decoration:none;font-size:14px;margin-bottom:6px;padding:4px 0}.homelink:hover{color:#fff}h1 a:hover{opacity:.85}
 .sub{margin:6px 0 0;color:#c9cfc3;font-size:15px}
