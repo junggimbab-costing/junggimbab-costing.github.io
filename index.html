@@ -28,7 +28,8 @@ header{background:var(--bg);min-height:100vh;min-height:100svh;display:flex;flex
 .wrap{max-width:960px;margin:0 auto;padding:0 20px}
 h1{font:400 clamp(40px,8vw,64px)/1.05 "Chosunilbo_myungjo","Nanum Myeongjo","AppleMyungjo",serif;margin:0;letter-spacing:.5px}
 h1 span{color:var(--egg)}
-.sub{margin:6vh 0 0;font:400 clamp(48px,13.5vw,128px)/1.2 "Chosunilbo_myungjo","Nanum Myeongjo","AppleMyungjo",serif;letter-spacing:-.01em;word-break:keep-all}
+.sub{margin:6vh 0 0;font:400 clamp(30px,9.6vw,84px)/1.2 "Chosunilbo_myungjo","Nanum Myeongjo","AppleMyungjo",serif;letter-spacing:-.01em;word-break:keep-all}
+.hi{display:block;white-space:nowrap}.bow{display:block;margin-top:.25em}
 .down{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);color:var(--mute);text-decoration:none;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:2px;animation:bob 1.8s ease-in-out infinite}
 .down b{font-size:22px;line-height:1}
 @keyframes bob{50%{transform:translate(-50%,6px)}}
@@ -56,7 +57,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 20px 32px}
       <source srcset="icons/logo-dark.png" media="(prefers-color-scheme: dark)">
       <img class="logo" src="icons/logo.png" alt="" width="1000" height="469">
     </picture></h1>
-    <p class="sub">대표님<br>환영합니다 🙇</p>
+    <p class="sub"><span class="hi">대표님 환영합니다</span><span class="bow" aria-hidden="true">🙇</span></p>
   </div>
   <a class="down" href="#menu">메뉴 보기<b aria-hidden="true">↓</b></a>
 </header>
