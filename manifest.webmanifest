@@ -1,6 +1,6 @@
 {
-  "name": "정김밥 원가 계산기",
-  "short_name": "정김밥 원가",
+  "name": "정김밥",
+  "short_name": "정김밥",
   "start_url": "./",
   "display": "browser",
   "background_color": "#18231b",

@@ -2,6 +2,14 @@
 
 주소: https://junggimbab-costing.github.io/
 
+| 주소 | 내용 |
+|---|---|
+| `/` | 홈 화면 (`index.html`) |
+| `/cost/` | 원가 계산기 (`cost/index.html`) |
+| `/profit/`, `/staff/`, `/payroll/` | 나중에 추가할 순수익·직원·급여 관리 |
+
+`firebase-config.js`, `lib/`, `icons/`, `starter.json` 은 모든 페이지가 같이 써요.
+
 재료의 1g당 가격, 재료 묶음(밥·김, 야채 많이/조금 등), 김밥별 메인 재료로 한 줄 원가와 원가율, 계산 판매가(원가 × 배수)를 보여주는 사이트예요.
 
 - 사이트: GitHub Pages (무료, 오래 안 들어가도 멈추지 않음)
